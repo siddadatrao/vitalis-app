@@ -12,7 +12,7 @@ const HeartRateView: React.FC<HeartRateViewProps> = ({ navigation, route }) => {
     columnName: "heartrate",
     title: "Heart Rate (BPM)",
     unit: "BPM",
-    color: "#97bfb4",
+    color: "#ee975d",
     yAxisFormatter: (value: number) => `${value.toFixed(1)}`,
   };
 

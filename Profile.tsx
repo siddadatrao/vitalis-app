@@ -126,7 +126,7 @@ export default function Profile({ navigation, route }: ProfileProps) {
       marginTop: screenHeight * 0.02,
     },
     button: {
-      backgroundColor: '#97bfb4',
+      backgroundColor: '#ee975d',
       padding: screenWidth * 0.04,
       borderRadius: Math.max(screenWidth * 0.03, 12),
       marginBottom: screenHeight * 0.015,
@@ -148,7 +148,7 @@ export default function Profile({ navigation, route }: ProfileProps) {
       fontSize: Math.max(screenWidth * 0.035, 12),
     },
     backButton: {
-      backgroundColor: '#97bfb4',
+      backgroundColor: '#ee975d',
       padding: screenWidth * 0.03,
       borderRadius: Math.max(screenWidth * 0.03, 12),
       alignItems: 'center',

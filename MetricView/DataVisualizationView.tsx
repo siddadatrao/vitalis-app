@@ -222,8 +222,8 @@ const DataVisualizationView: React.FC<DataVisualizationViewProps> = ({ navigatio
       borderColor: '#E5E0D1',
     },
     periodButtonActive: {
-      backgroundColor: '#97bfb4',
-      borderColor: '#97bfb4',
+      backgroundColor: '#ee975d',
+      borderColor: '#ee975d',
     },
     periodButtonText: {
       color: '#4A4A4A',
@@ -308,7 +308,7 @@ const DataVisualizationView: React.FC<DataVisualizationViewProps> = ({ navigatio
     },
     statCard: {
       alignItems: 'center',
-      backgroundColor: '#97bfb4',
+      backgroundColor: '#ee975d',
       borderRadius: Math.max(screenWidth * 0.03, 12), 
       padding: Math.min(screenWidth * 0.03, screenHeight * 0.015), // Smaller responsive padding
       width: Math.min(screenWidth * 0.35, 150), // Fixed width for consistent sizing
@@ -329,7 +329,7 @@ const DataVisualizationView: React.FC<DataVisualizationViewProps> = ({ navigatio
       textAlign: 'center',
     },
     refreshButton: {
-      backgroundColor: '#97bfb4',
+      backgroundColor: '#ee975d',
       padding: screenWidth * 0.04, 
       borderRadius: Math.max(screenWidth * 0.03, 12), 
       alignItems: 'center',

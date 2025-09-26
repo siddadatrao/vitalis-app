@@ -443,7 +443,7 @@ export default function Home({ navigation, route }: { navigation: NativeStackNav
       color: '#4A4A4A',
     },
     scanButton: {
-      backgroundColor: '#97bfb4',
+      backgroundColor: '#ee975d',
       paddingHorizontal: screenWidth * 0.04, 
       paddingVertical: screenHeight * 0.01, 
       borderRadius: Math.max(screenWidth * 0.02, 8), 
@@ -494,7 +494,7 @@ export default function Home({ navigation, route }: { navigation: NativeStackNav
       color: '#666666',
     },
     modalCloseButton: {
-      backgroundColor: '#97bfb4',
+      backgroundColor: '#ee975d',
       padding: screenWidth * 0.04, 
       borderRadius: Math.max(screenWidth * 0.03, 12), 
       alignItems: 'center',
@@ -537,7 +537,7 @@ export default function Home({ navigation, route }: { navigation: NativeStackNav
       marginRight: screenWidth * 0.02,
     },
     infoButton: {
-      backgroundColor: '#97bfb4',
+      backgroundColor: '#ee975d',
       borderRadius: Math.max(screenWidth * 0.015, 8),
       width: Math.max(screenWidth * 0.04, 16),
       height: Math.max(screenWidth * 0.04, 16),
@@ -557,7 +557,7 @@ export default function Home({ navigation, route }: { navigation: NativeStackNav
       textAlign: 'center',
     },
     profileButton: {
-      backgroundColor: '#97bfb4',
+      backgroundColor: '#ee975d',
       padding: screenWidth * 0.03,
       borderRadius: Math.max(screenWidth * 0.03, 12),
       alignItems: 'center',

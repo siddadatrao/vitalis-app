@@ -9,7 +9,7 @@ interface CardProps {
   onPress?: () => void;
 }
 
-export const Card = ({ healthName, value, backgroundColor = '#97bfb4', style, onPress }: CardProps) => {
+export const Card = ({ healthName, value, backgroundColor = '#ee975d', style, onPress }: CardProps) => {
   // Get screen dimensions for responsive design
   const screenWidth = Dimensions.get('window').width;
   const screenHeight = Dimensions.get('window').height;
