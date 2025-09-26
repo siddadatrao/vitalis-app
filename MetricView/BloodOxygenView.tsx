@@ -13,22 +13,19 @@ const BloodOxygenView: React.FC<BloodOxygenViewProps> = ({ navigation, route }) 
     title: "Blood Oxygen (%)",
     unit: "%",
     color: "#E74C3C",
-    yAxisFormatter: (value: number) => `${Math.round(value)}%`,
+    yAxisFormatter: (value: number) => `${value.toFixed(1)}%`,
     customStats: (data: any[]) => {
       if (data.length === 0) return [
         { label: 'Average', value: '-- %' },
         { label: 'Latest', value: '-- %' },
-        { label: 'Status', value: '--' }
       ];
 
-      const average = Math.round(data.reduce((sum, point) => sum + point.y, 0) / data.length);
+      const average = data.reduce((sum, point) => sum + point.y, 0) / data.length;
       const latest = data[data.length - 1].y;
-      const status = latest >= 95 ? 'Normal' : latest >= 90 ? 'Low' : 'Critical';
 
       return [
-        { label: 'Average', value: `${average}%` },
-        { label: 'Latest', value: `${latest}%` },
-        { label: 'Status', value: status }
+        { label: 'Average', value: `${average.toFixed(1)}%` },
+        { label: 'Latest', value: `${latest.toFixed(1)}%` },
       ];
     }
   };

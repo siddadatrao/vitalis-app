@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -8,19 +8,21 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
+  Dimensions,
 } from 'react-native';
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword } from '@react-native-firebase/auth';
+import { getApp } from '@react-native-firebase/app';
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, FirebaseAuthTypes } from '@react-native-firebase/auth';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 import { FormData, userInfo } from './types';
 
 
 export default function Login({ navigation }: { navigation: NativeStackNavigationProp<any> }) {
+  
   const [isLogin, setIsLogin] = useState(true);
   const [formData, setFormData] = useState<FormData>({
     name: '',
     email: '',
-    phone: '',
     password: '',
   });
 
@@ -29,7 +31,101 @@ export default function Login({ navigation }: { navigation: NativeStackNavigatio
     user_id: '',
   })
 
+  const [user, setUser] = useState<FirebaseAuthTypes.User | null>(null);
+  const [initializing, setInitializing] = useState(true);
+
   const [errors, setErrors] = useState<Partial<FormData>>({});
+  
+  // Get screen dimensions for responsive design
+  const screenWidth = Dimensions.get('window').width;
+  const screenHeight = Dimensions.get('window').height;
+
+  // Define responsive styles based on screen dimensions
+  const styles = StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: '#F2F2E0',
+    },
+    scrollContent: {
+      flexGrow: 1,
+      justifyContent: 'center',
+    },
+    formContainer: {
+      padding: Math.min(screenWidth * 0.05, 20), 
+      width: '100%',
+      maxWidth: Math.min(screenWidth * 0.95, 600), 
+      alignSelf: 'center',
+    },
+    title: {
+      fontSize: Math.max(screenWidth * 0.07, 24), 
+      fontWeight: '600',
+      color: '#4A4A4A',
+      marginBottom: screenHeight * 0.04, 
+      textAlign: 'center',
+    },
+    inputContainer: {
+      marginBottom: screenHeight * 0.025,
+    },
+    label: {
+      fontSize: Math.max(screenWidth * 0.04, 14),
+      color: '#4A4A4A',
+      marginBottom: screenHeight * 0.01, 
+    },
+    input: {
+      backgroundColor: '#FFFFFF',
+      padding: screenWidth * 0.04,
+      borderRadius: Math.max(screenWidth * 0.03, 8), 
+      borderWidth: 1,
+      borderColor: '#E5E0D1',
+      fontSize: Math.max(screenWidth * 0.04, 14), 
+    },
+    errorText: {
+      color: '#FF6B6B',
+      fontSize: Math.max(screenWidth * 0.035, 12), 
+      marginTop: screenHeight * 0.006,
+    },
+    button: {
+      backgroundColor: '#F8F4E3',
+      padding: screenWidth * 0.04, 
+      borderRadius: Math.max(screenWidth * 0.03, 8), 
+      alignItems: 'center',
+      marginTop: screenHeight * 0.012, 
+      borderWidth: 2,
+      borderColor: '#E5E0D1',
+    },
+    buttonText: {
+      color: '#4A4A4A',
+      fontSize: Math.max(screenWidth * 0.04, 14), 
+      fontWeight: '500',
+    },
+    switchButton: {
+      marginTop: screenHeight * 0.025, 
+      alignItems: 'center',
+    },
+    switchButtonText: {
+      color: '#4A4A4A',
+      fontSize: Math.max(screenWidth * 0.035, 12),
+    },
+  });
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(getAuth(getApp()), currentUser => {
+      console.log('Auth state changed:', currentUser ? 'User logged in' : 'User logged out');
+      setUser(currentUser);
+      
+      // If user is already logged in, navigate to Home
+      if (currentUser) {
+        const userData: userInfo = {
+          name: currentUser.displayName || currentUser.email?.split('@')[0] || 'User',
+          user_id: currentUser.uid
+        };
+        navigation.navigate('Home', {userinfo: userData});
+      }
+      
+      setInitializing(false);
+    });
+    return unsubscribe;
+  }, [navigation]);
 
   const validateForm = () => {
     const newErrors: Partial<FormData> = {};
@@ -42,12 +138,6 @@ export default function Login({ navigation }: { navigation: NativeStackNavigatio
       newErrors.email = 'Email is required';
     } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
       newErrors.email = 'Please enter a valid email';
-    }
-    
-    if (!isLogin && !formData.phone.trim()) {
-      newErrors.phone = 'Phone number is required';
-    } else if (!isLogin && !/^\d{10}$/.test(formData.phone.replace(/\D/g, ''))) {
-      newErrors.phone = 'Please enter a valid 10-digit phone number';
     }
     
     if (!formData.password.trim()) {
@@ -63,10 +153,9 @@ export default function Login({ navigation }: { navigation: NativeStackNavigatio
   const handleSubmit = () => {
     if (validateForm()) {
       if (!isLogin){
-        createUserWithEmailAndPassword(getAuth(), formData.email, formData.password)
+        createUserWithEmailAndPassword(getAuth(getApp()), formData.email, formData.password)
         .then((fbuser) => {
           console.log('User account created & signed in!');
-          console.log(fbuser.user.uid)
           const user = fbuser.user;
           
           const userData: userInfo = {
@@ -90,10 +179,9 @@ export default function Login({ navigation }: { navigation: NativeStackNavigatio
           console.error(error);
         });
       } else {
-        signInWithEmailAndPassword(getAuth(), formData.email, formData.password)
+        signInWithEmailAndPassword(getAuth(getApp()), formData.email, formData.password)
         .then((fbuser) => {
           console.log('User account signed in!');
-          console.log(fbuser.user.uid)
           const user = fbuser.user;
           
           const userData: userInfo = {
@@ -120,9 +208,17 @@ export default function Login({ navigation }: { navigation: NativeStackNavigatio
           }
         });
       }
-      console.log('Form submitted:', formData);
     }
   };
+
+  // Show loading while checking authentication state
+  if (initializing) {
+    return (
+      <View style={[styles.container, { justifyContent: 'center', alignItems: 'center' }]}>
+        <Text style={styles.title}>Loading...</Text>
+      </View>
+    );
+  }
 
   return (
     <KeyboardAvoidingView 
@@ -159,19 +255,7 @@ export default function Login({ navigation }: { navigation: NativeStackNavigatio
             {errors.email && <Text style={styles.errorText}>{errors.email}</Text>}
           </View>
 
-          {!isLogin && (
-            <View style={styles.inputContainer}>
-              <Text style={styles.label}>Phone Number</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="Enter your phone number"
-                keyboardType="phone-pad"
-                value={formData.phone}
-                onChangeText={(text) => setFormData({ ...formData, phone: text })}
-              />
-              {errors.phone && <Text style={styles.errorText}>{errors.phone}</Text>}
-            </View>
-          )}
+
 
           <View style={styles.inputContainer}>
             <Text style={styles.label}>Password</Text>
@@ -204,71 +288,4 @@ export default function Login({ navigation }: { navigation: NativeStackNavigatio
     </KeyboardAvoidingView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#F2F2E0',
-  },
-  scrollContent: {
-    flexGrow: 1,
-    justifyContent: 'center',
-  },
-  formContainer: {
-    padding: 20,
-    width: '100%',
-    maxWidth: 400,
-    alignSelf: 'center',
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: '600',
-    color: '#4A4A4A',
-    marginBottom: 30,
-    textAlign: 'center',
-  },
-  inputContainer: {
-    marginBottom: 20,
-  },
-  label: {
-    fontSize: 16,
-    color: '#4A4A4A',
-    marginBottom: 8,
-  },
-  input: {
-    backgroundColor: '#FFFFFF',
-    padding: 15,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#E5E0D1',
-    fontSize: 16,
-  },
-  errorText: {
-    color: '#FF6B6B',
-    fontSize: 14,
-    marginTop: 5,
-  },
-  button: {
-    backgroundColor: '#F8F4E3',
-    padding: 16,
-    borderRadius: 12,
-    alignItems: 'center',
-    marginTop: 10,
-    borderWidth: 2,
-    borderColor: '#E5E0D1',
-  },
-  buttonText: {
-    color: '#4A4A4A',
-    fontSize: 16,
-    fontWeight: '500',
-  },
-  switchButton: {
-    marginTop: 20,
-    alignItems: 'center',
-  },
-  switchButtonText: {
-    color: '#4A4A4A',
-    fontSize: 14,
-  },
-});
 

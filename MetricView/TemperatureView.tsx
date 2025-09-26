@@ -18,26 +18,17 @@ const TemperatureView: React.FC<TemperatureViewProps> = ({ navigation, route }) 
       if (data.length === 0) return [
         { label: 'Average', value: '-- °F' },
         { label: 'Latest', value: '-- °F' },
-        { label: 'Status', value: '--' }
       ];
 
       // Convert Celsius to Fahrenheit for display
       const convertToF = (celsius: number) => (celsius * 9/5) + 32;
       
-      const avgCelsius = data.reduce((sum, point) => sum + point.y, 0) / data.length;
-      const latestCelsius = data[data.length - 1].y;
-      
-      const avgFahrenheit = convertToF(avgCelsius);
-      const latestFahrenheit = convertToF(latestCelsius);
-      
-      const status = latestFahrenheit >= 100.4 ? 'Fever' : 
-                    latestFahrenheit >= 99.5 ? 'Elevated' : 
-                    latestFahrenheit >= 97.0 ? 'Normal' : 'Low';
+      const avgTemp = data.reduce((sum, point) => sum + point.y, 0) / data.length;
+      const latestTemp = data[data.length - 1].y;
 
       return [
-        { label: 'Average', value: `${avgFahrenheit.toFixed(1)}°F` },
-        { label: 'Latest', value: `${latestFahrenheit.toFixed(1)}°F` },
-        { label: 'Status', value: status }
+        { label: 'Average', value: `${avgTemp.toFixed(1)}°F` },
+        { label: 'Latest', value: `${latestTemp.toFixed(1)}°F` },
       ];
     }
   };

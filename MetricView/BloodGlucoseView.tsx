@@ -2,18 +2,18 @@ import React from 'react';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import DataVisualizationView from './DataVisualizationView';
 
-interface HeartRateViewProps {
+interface BloodGlucoseViewProps {
   navigation: NativeStackNavigationProp<any>;
   route?: any;
 }
 
-const HeartRateView: React.FC<HeartRateViewProps> = ({ navigation, route }) => {
+const BloodGlucoseView: React.FC<BloodGlucoseViewProps> = ({ navigation, route }) => {
   const config = {
-    columnName: "heartrate",
-    title: "Heart Rate (BPM)",
-    unit: "BPM",
-    color: "#97bfb4",
-    yAxisFormatter: (value: number) => `${Math.round(value)}`,
+    columnName: "bloodglucose",
+    title: "Blood Glucose (mg/dL)",
+    unit: "mg/dL",
+    color: "#f4a261",
+    yAxisFormatter: (value: number) => `${value.toFixed(1)}`,
   };
 
   return (
@@ -25,4 +25,4 @@ const HeartRateView: React.FC<HeartRateViewProps> = ({ navigation, route }) => {
   );
 };
 
-export default HeartRateView; 
+export default BloodGlucoseView; 
